@@ -14,17 +14,29 @@ ament_auto_find_build_dependencies()
 
 add_compile_options(-O3)
 
-# find dependencies
-find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(std_msgs REQUIRED)
-
 ament_auto_add_executable(${PROJECT_NAME} src/main.cpp)
 
 install(DIRECTORY
-  include/data_logger_utils
+  include/
+  DESTINATION include
+)
+
+install(DIRECTORY
   launch
   DESTINATION share/${PROJECT_NAME}/
 )
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_data_logger
+    test/test_data_logger.cpp
+    test/test_data_logger_odr.cpp
+  )
+  target_include_directories(test_data_logger PRIVATE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  )
+  ament_target_dependencies(test_data_logger rclcpp std_msgs)
+endif()
+
+ament_export_include_directories(include)
 ament_auto_package()
